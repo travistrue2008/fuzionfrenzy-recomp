@@ -58,7 +58,33 @@
                 "XBE_HOST_TOOLS_DIR": "${sourceDir}/out/build/host-tools"
             },
             "condition": {"type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux"}
-        }
+        },
+        {
+            "name": "macos-base",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build/${presetName}",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_OSX_ARCHITECTURES": "arm64",
+                "CMAKE_OSX_DEPLOYMENT_TARGET": "14.0"
+            },
+            "condition": {"type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin"}
+        },
+        {"name": "macos-debug", "displayName": "macOS arm64 Debug", "inherits": "macos-base",
+         "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug"}},
+        {"name": "macos-release", "displayName": "macOS arm64 Release", "inherits": "macos-base",
+         "cacheVariables": {"CMAKE_BUILD_TYPE": "Release"}},
+        {"name": "macos-relwithdebinfo", "displayName": "macOS arm64 RelWithDebInfo", "inherits": "macos-base",
+         "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo"}},
+        {"name": "macos-verbose", "displayName": "macOS arm64 verbose (RelWithDebInfo without NDEBUG)", "inherits": "macos-base",
+         "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                            "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O2 -g",
+                            "CMAKE_C_FLAGS_RELWITHDEBINFO": "-O2 -g"}},
+        {"name": "macos-host-tools", "displayName": "Host tools only (xbe_recomp, xbe_symbols) on macOS",
+         "inherits": "macos-base",
+         "cacheVariables": {"CMAKE_BUILD_TYPE": "Release", "XBE_HOST_TOOLS_ONLY": "ON"}}
     ],
     "buildPresets": [
         {"name": "debug", "configurePreset": "debug"},
@@ -69,6 +95,11 @@
         {"name": "linux-relwithdebinfo", "configurePreset": "linux-relwithdebinfo"},
         {"name": "linux-verbose", "configurePreset": "linux-verbose"},
         {"name": "host-tools", "configurePreset": "host-tools"},
-        {"name": "windows-cross", "configurePreset": "windows-cross"}
+        {"name": "windows-cross", "configurePreset": "windows-cross"},
+        {"name": "macos-debug", "configurePreset": "macos-debug"},
+        {"name": "macos-release", "configurePreset": "macos-release"},
+        {"name": "macos-relwithdebinfo", "configurePreset": "macos-relwithdebinfo"},
+        {"name": "macos-verbose", "configurePreset": "macos-verbose"},
+        {"name": "macos-host-tools", "configurePreset": "macos-host-tools"}
     ]
 }

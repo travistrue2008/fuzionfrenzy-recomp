@@ -12,7 +12,7 @@
 
 # user's own game files: the disc image, its default.xbe and everything extracted from
 # it into assets/, plus the 4k movie assets regenerated from them by tools/upscale_movies.py
-/assets/
+/assets
 /assets/movies_4k/
 *.iso
 *.xbe

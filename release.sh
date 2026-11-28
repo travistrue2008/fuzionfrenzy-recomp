@@ -45,6 +45,19 @@ ldd "$BUILD/$EXE" | awk '/=> \//{print $3}' |
 
 cp README.md "$STAGE/"
 [ -f sdk/THIRD_PARTY.txt ] && cp sdk/THIRD_PARTY.txt "$STAGE/"
+# the icon and a launcher entry: copy FuzionFrenzy.desktop to ~/.local/share/applications and set its paths
+cp icons/FuzionFrenzy-256.png "$STAGE/FuzionFrenzy.png"
+cat > "$STAGE/FuzionFrenzy.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Fuzion Frenzy
+Comment=Fuzion Frenzy (original Xbox), natively recompiled
+Exec=/path/to/FuzionFrenzy-linux-x64/FuzionFrenzy
+Path=/path/to/FuzionFrenzy-linux-x64
+Icon=/path/to/FuzionFrenzy-linux-x64/FuzionFrenzy.png
+Terminal=false
+Categories=Game;
+EOF
 cat > "$STAGE/assets/PUT_YOUR_GAME_HERE.txt" <<'EOF'
 Put your own legally acquired copy of Fuzion Frenzy (original Xbox, USA) in this
 folder: either the extracted disc files (including default.xbe) or the disc image

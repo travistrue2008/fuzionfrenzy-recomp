@@ -24,6 +24,14 @@ if(XBE_HOST_TOOLS_ONLY)
     include(${SDK}/cmake/XbeTools.cmake)
     return()
 endif()
+# Apple .app with the game bundled (XBE_BUNDLE_ASSETS): XDemos is reached only by relaunching into XDemos.xbe,
+# which Apple builds cannot do; debugLog.txt and _T_E_S_T.___ are files the game writes to D: itself, never
+# disc content (a development assets folder may hold them from a run where D: was writable)
+set(XBE_BUNDLE_EXCLUDE "XDemos;debugLog.txt;_T_E_S_T.___" CACHE STRING "Apple .app: top-level game entries not to bundle")
+# app icons, made by tools/make_icon.py. Windows (icons/FuzionFrenzy.ico as XBE_WINDOWS_ICON) stays off until
+# a Windows build has been checked with it: nothing on the macOS or Linux machines can build the resource.
+set(XBE_APPLE_ICON ${CMAKE_CURRENT_SOURCE_DIR}/icons/FuzionFrenzy.icns CACHE FILEPATH "Apple .app: the .icns icon")
+set(XBE_WINDOW_ICON_PNG ${CMAKE_CURRENT_SOURCE_DIR}/icons/FuzionFrenzy-256.png CACHE FILEPATH "Linux: the window icon")
 include(${SDK}/cmake/XbeRecomp.cmake)
 
 file(GLOB XBE_HOST_SOURCES CONFIGURE_DEPENDS src/*/*.cpp)

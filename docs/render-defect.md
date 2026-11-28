@@ -91,3 +91,43 @@ run reports 0 skipped draws at a mean of 59.7 fps. **What is not proven:** that 
 cause of the white floor. That scene was only ever reproduced once, before the fix; across
 roughly 25 minutes of driven play afterwards it has not recurred, but absence over eleven
 sampled frames and two 450 s capture runs is not the same as a demonstrated repair.
+
+## The white arena floor: solved (2026-11-28)
+
+Reproduced on demand on the macOS build in the **Rhythm** minigame (packages `scratch*.xbp`):
+floor, walls and sky flat white behind correctly textured characters and HUD. This was a
+different mechanism from the off-screen-surface reading above - that frame used no off-screen
+targets at all, every one of its ~3,600 draws going straight to the back buffer.
+
+**Cause.** The floor and walls are lit fixed-function draws with stage 0 `MODULATE2X` (texture
+× diffuse) and stage 1 `BLENDTEXTUREALPHA` toward a reflection map whose coordinates are
+generated from the normals. The title leaves stage 1's texture unbound. The SDK's pixel shader
+generator (`sdk/runtime/gpu/shaders.cpp`) stood an unbound stage in as opaque white, so stage 1
+computed `lerp(cur, (1,1,1), 1)` and replaced every pixel with white. On the console the empty
+stage changes nothing.
+
+**Fix** (SDK `7b518b3`): for a stage with no texture, the colour or alpha op that reads the
+texture - through an argument it uses, or implicitly through its alpha - passes the current
+value through. `MODULATE` on an empty stage 0 is unchanged (it already passed the vertex colour
+through); ops that never read the texture are unchanged. Both backends share the generator, so
+this applies to Windows, Linux and macOS.
+
+**How it was pinned down**, each measured on the Rhythm frame with `XBE_CAPTURE_DIR` captures:
+
+| Ruled out | Evidence |
+| --- | --- |
+| Fog | fog colour `FF51345A` (dark purple), linear 5000-15000 |
+| Lights | none enabled (`light_enable 0`); lit colour is ambient × vertex colour |
+| Specular | disabled on every draw; skipping the add changed nothing |
+| Texture data | all 47 floor/wall textures byte-identical between guest memory and the GPU image, none white |
+| Diffuse | the floor drawing its diffuse alone: orange/brown baked lighting, 0% white |
+| Texture sampling | the floor drawing its texture alone: the correct tiled dance floor |
+| Lost texture | textures reach the renderer only through `SetTexture`/`SwitchTexture`; `Walk` saw no texture methods |
+
+The generated pixel shader then showed `float4 t1 = float4(1,1,1,1);` followed by
+`lerp(cur.rgb, t1.rgb, t1.a)`.
+
+**Verified:** Rhythm 0.0% pure white after the fix (53-75% before), floor and turntable
+platforms textured; menus and the Collector arena unchanged over a 120 s `FUZION_AUTOSTART` run.
+Whether this is also the floor seen white once on Linux is likely but not confirmed - that
+arena was not identified.

@@ -82,6 +82,9 @@
          "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo",
                             "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O2 -g",
                             "CMAKE_C_FLAGS_RELWITHDEBINFO": "-O2 -g"}},
+        {"name": "macos-app", "displayName": "macOS arm64 self-contained .app (static MoltenVK and glslang, ad hoc signed)",
+         "inherits": "macos-base",
+         "cacheVariables": {"CMAKE_BUILD_TYPE": "Release", "XBE_APPLE_APP": "ON"}},
         {"name": "macos-host-tools", "displayName": "Host tools only (xbe_recomp, xbe_symbols) on macOS",
          "inherits": "macos-base",
          "cacheVariables": {"CMAKE_BUILD_TYPE": "Release", "XBE_HOST_TOOLS_ONLY": "ON"}}
@@ -100,6 +103,7 @@
         {"name": "macos-release", "configurePreset": "macos-release"},
         {"name": "macos-relwithdebinfo", "configurePreset": "macos-relwithdebinfo"},
         {"name": "macos-verbose", "configurePreset": "macos-verbose"},
+        {"name": "macos-app", "configurePreset": "macos-app"},
         {"name": "macos-host-tools", "configurePreset": "macos-host-tools"}
     ]
 }

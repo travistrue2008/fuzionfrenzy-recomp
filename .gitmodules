@@ -1,4 +1,4 @@
 [submodule "sdk"]
 	path = sdk
-	url = https://github.com/abilliontokens/XboxXBERecomp.git
-	branch = fuzion-frenzy-port
+	url = https://github.com/travistrue2008/XboxXBERecomp.git
+	branch = macos-arm64
